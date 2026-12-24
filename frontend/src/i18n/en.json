@@ -1,6 +1,6 @@
 {
   "app": { "name": "Training Intelligence", "short": "TI" },
-  "nav": { "today": "Today", "checkin": "Check-in", "athletes": "Athletes", "imports": "Imports", "coverage": "Coverage", "calibration": "Calibration", "holdout": "Holdout", "trends": "Trends", "plan": "Plan", "logout": "Log out" },
+  "nav": { "today": "Today", "checkin": "Check-in", "athletes": "Athletes", "imports": "Imports", "coverage": "Coverage", "calibration": "Calibration", "holdout": "Holdout", "trends": "Trends", "plan": "Plan", "settings": "Settings", "logout": "Log out" },
   "theme": { "toggle": "Switch theme", "light": "Light", "dark": "Dark", "system": "System" },
   "common": {
     "save": "Save", "cancel": "Cancel", "delete": "Delete", "edit": "Edit", "loading": "Loading…",
@@ -569,10 +569,10 @@
     "niggle": "{{where}} niggle, day {{days}}",
     "hrvNote": "Readiness signals start on {{date}}, the first night with overnight HRV.",
     "volume": {
-      "title": "Running: last 7 days vs tolerance",
-      "km7": "Running km, last 7 days",
+      "title": "Running: last {{days}} days vs tolerance",
+      "km7": "Running km, last {{days}} days",
       "tolerance": "Tolerance (km/week)",
-      "now": "Running: {{km7}} km in the last 7 days, {{avg21}} km/week over 3 weeks; tolerance {{tol}} km/week ({{share}}% used this week)."
+      "now": "Running: {{km7}} km in the last {{days}} days, {{avg21}} km/week over {{longDays}} days; tolerance {{tol}} km/week ({{share}}% used)."
     }
   },
   "tolerance": {
@@ -580,15 +580,15 @@
     "notYet": "Not computed yet. Press Recompute features on the Calibration page, or wait for the morning sync.",
     "value": "{{km}} km/week",
     "noValue": "No tolerance",
-    "source": { "computed": "computed", "override": "your override", "none": "no running in the last 12 months" },
-    "now": "Now: {{km7}} km in the last 7 days ({{share}}% of tolerance), {{avg21}} km/week over 3 weeks.",
-    "note": "Settings: 4-week window, 12 months, −10% per interrupted week beyond the first, capped by the chronic running volume. All configurable (stage 2-5). Check-ins only exist from November 2026, so earlier weeks count as free of niggles.",
+    "source": { "computed": "computed", "override": "your override", "none": "no running in the period looked at" },
+    "now": "Now: {{km7}} km in the last {{days}} days ({{share}}% of tolerance), {{avg21}} km/week over {{longDays}} days.",
+    "note": "How far back, over how many weeks and how fast it fades are set under Settings; it is capped by the usual (chronic) running volume. Check-ins only exist from November 2026, so earlier weeks count as free of niggles.",
     "steps": {
-      "none": "No running recorded in the last 12 months.",
-      "peak": "Best 4-week average without a niggle or injury in the last 12 months: {{km}} km/week ({{from}} to {{to}}).",
-      "flagged": "{{n}} four-week windows were left out because a niggle or injury was reported in them.",
-      "decay": "{{weeks}} interrupted weeks in the current break; {{decayWeeks}} beyond the first take {{pct}}% off: {{km}} km/week.",
-      "noDecay": "Interrupted weeks in the current break: {{weeks}}; no decay (two normal weeks in a row end a break).",
+      "none": "No running recorded in the period looked at.",
+      "peak": "Best {{weeks}}-week average without a niggle or injury: {{km}} km/week ({{from}} to {{to}}).",
+      "flagged": "{{n}} of those periods were left out because a niggle or injury was reported in them.",
+      "decay": "{{weeks}} interrupted weeks in the current break; {{decayWeeks}} of them count and take {{pct}}% off: {{km}} km/week.",
+      "noDecay": "Interrupted weeks in the current break: {{weeks}}; no decay.",
       "noCap": "Not capped yet: too few days for a chronic running volume.",
       "capped": "Capped by the chronic running volume ({{chronic}} km/week): {{km}} km/week.",
       "underCap": "Below the chronic cap of {{km}} km/week.",
@@ -602,7 +602,7 @@
     "cleared": "override cleared"
   },
   "suggestions": {
-    "title": "Suggestions", "none": "No changes suggested for the next 7 days.", "runNow": "Check the plan now", "running": "Checking…",
+    "title": "Suggestions", "none": "No changes suggested.", "runNow": "Check the plan now", "running": "Checking…",
     "ran": "Checked: {{created}} new, {{expired}} out of date.", "health": "Health", "forDay": "For {{date}}",
     "action": { "KEEP": "Keep", "REDUCE": "Reduce", "SWAP": "Swap", "REPLACE": "Replace", "MOVE": "Move", "ADD": "Add" },
     "confidence": { "LOW": "Low confidence", "MEDIUM": "Medium confidence", "HIGH": "High confidence" },
@@ -613,5 +613,313 @@
     "editHint": "Change what the session becomes, then accept. Your version is what goes into the plan.",
     "decidedBy": "{{status}} by {{who}}", "history": "Suggestions", "noHistory": "No suggestions for this session yet.",
     "pendingBadge": "Suggestion", "readOnly": "Your coach decides on suggestions."
+  },
+  "settings": {
+    "title": "Settings",
+    "intro": "One set for all athletes. Saving adds a new version and never changes an old one, so every suggestion records which settings produced it.",
+    "effect": "Saving also recalculates the signals and checks the plans again. Pending suggestions are replaced by fresh ones; sessions you already decided on today are not proposed again.",
+    "heuristic": "The allowed ranges only guard against mistakes. They are not sports science.",
+    "version": "Current version {{n}}",
+    "group": {
+      "load": "Training load and running",
+      "readiness": "Recovery trend, sleep and niggles",
+      "tolerance": "Running tolerance",
+      "review": "What is reviewed",
+      "recovery": "Red and yellow days",
+      "volume": "Running volume",
+      "other": "Sleep, niggle, illness and restoring volume",
+      "demand": "Default importance of new sessions"
+    },
+    "groupCount": "{{n}} values",
+    "groupChanged": "{{n}} not at default",
+    "unit": {
+      "days": "days",
+      "weeks": "weeks",
+      "nights": "nights",
+      "share": "%",
+      "ratio": "ratio",
+      "factor": "×",
+      "none": ""
+    },
+    "choice": {
+      "edwards": "Edwards (heart-rate zones)",
+      "banister": "Banister (average heart rate)",
+      "on": "On",
+      "off": "Off"
+    },
+    "default": "Default: {{v}}",
+    "range": "Allowed: {{min}} to {{max}}",
+    "reset": "Reset",
+    "resetAll": "Reset all to defaults",
+    "resetAllHint": "Fills in every default. Nothing is saved until you press Save.",
+    "note": "Note (optional)",
+    "save_one": "Save {{count}} change",
+    "save_other": "Save {{count}} changes",
+    "saveNone": "No changes to save",
+    "discard": "Discard",
+    "saving": "Saving and recalculating…",
+    "saved": "Saved as version {{n}}.",
+    "nothingSaved": "Nothing differed, so no new version was made.",
+    "applied": "Recalculated with version {{n}}.",
+    "athleteOk": "{{name}}: up to date, {{pending}} pending suggestion(s).",
+    "athleteFailed": {
+      "SIGNALS": "{{name}}: the signals could not be recalculated, so the plan was not checked. Your settings are saved.",
+      "SUGGESTIONS": "{{name}}: the plan could not be checked. Your settings are saved."
+    },
+    "tryAgain": "Try again",
+    "recalculate": "Recalculate now",
+    "recalculating": "Recalculating…",
+    "outdated": "Someone saved other settings in the meantime. Nothing was saved. Reload, check your changes, then save again.",
+    "reload": "Reload current values",
+    "uncertain": "The answer did not arrive. Check the history below to see whether your change was saved, then press Recalculate now.",
+    "problem": {
+      "NUMBER": "Enter a number.",
+      "TYPE": "This value has the wrong form.",
+      "NOT_WHOLE": "Use a whole number.",
+      "RANGE": "Use a value from {{min}} to {{max}}.",
+      "CHOICE": "Pick one of the listed choices.",
+      "UNKNOWN": "This setting can't be changed.",
+      "LESS": "\"{{smaller}}\" must be smaller than \"{{larger}}\".",
+      "AT_MOST": "\"{{smaller}}\" can't be larger than \"{{larger}}\".",
+      "HORIZON_PLUS_RACE_WEEK": "Days reviewed ahead plus race week length can be at most {{max}}, or a coming race could be missed."
+    },
+    "invalid": "Nothing was saved. Fix the marked values.",
+    "history": "Version history",
+    "historyEntry": "Version {{n}} · {{date}} · {{who}}",
+    "byApp": "the app",
+    "change": "{{label}}: {{from}} → {{to}}",
+    "more": "Show all {{n}} versions",
+    "fixed": {
+      "title": "Shown only: not changed here",
+      "group": {
+        "module1": "Recovery and strain scoring (Module 1)",
+        "holdout": "Live comparison with Whoop",
+        "app": "Other values from the app's configuration file"
+      },
+      "why": {
+        "module1": "Frozen while the live comparison with Whoop runs (to 2027-02-19): changing them would restart it.",
+        "holdout": "The pass marks were fixed before the comparison started and are never edited.",
+        "app": "Set in the app's configuration file; this screen only shows them."
+      },
+      "item": {
+        "activeModel": "Active model",
+        "greenMin": "Green from (%)",
+        "redMax": "Red up to (%)",
+        "featureVersion": "Feature version",
+        "banisterMale": "Banister constants, male",
+        "banisterFemale": "Banister constants, female",
+        "edwardsZoneFloors": "Edwards zone floors (share of max HR)",
+        "hrrZoneFloors": "Whole-day zone floors (share of HR reserve)",
+        "maxSampleGapSeconds": "Longest gap in a workout (s)",
+        "monitoringMaxGapSeconds": "Longest gap in all-day HR (s)",
+        "baselineWindowDays": "Personal baseline window (days)",
+        "baselineMinDays": "Days needed for a baseline",
+        "minRecoveryDays": "Compared recovery days needed",
+        "confidence": "Interval confidence",
+        "whoopEnd": "Last Whoop day",
+        "rollingDays": "Drift window (days)",
+        "strainTargetWindowDays": "Today's strain target: window (days)",
+        "strainTargetMinDays": "Today's strain target: days needed",
+        "strainTargetGreen": "Strain target percentiles, green",
+        "strainTargetYellow": "Strain target percentiles, yellow",
+        "strainTargetRed": "Strain target percentiles, red",
+        "trendsHistoryDays": "Trends history (days)",
+        "trendsWarmupDays": "Trends warm-up (days)",
+        "checkinMaxBackdateDays": "Check-in can be back-dated (days)",
+        "garminRpeDivisor": "Garmin effort divided by",
+        "activityMatchToleranceSeconds": "Activity matching tolerance (s)",
+        "syncRefetchDays": "Sync fetches earlier days again",
+        "syncRetryDelaysMinutes": "Sync retries after (minutes)",
+        "syncMorningTime": "Morning sync time"
+      }
+    },
+    "items": {
+      "signals": {
+        "load": {
+          "dailyLoad": {
+            "label": "Daily load measure",
+            "why": "Which heart-rate load is added up for each day. Edwards is what the Trends screen uses."
+          },
+          "acuteSpanDays": {
+            "label": "Recent (acute) load span",
+            "why": "How many days the recent load average mainly reflects: about one training week. A convention, not a proven limit."
+          },
+          "chronicSpanDays": {
+            "label": "Usual (chronic) load span",
+            "why": "How many days your usual load reflects: about a training block. A convention. The Trends chart keeps its own 7 and 28 days."
+          }
+        },
+        "foster": {
+          "windowDays": { "label": "Monotony window", "why": "The days used for Foster's monotony and strain; Foster used one week." },
+          "minKnownDays": {
+            "label": "Recorded days needed for monotony",
+            "why": "With fewer recorded days the spread of loads means little."
+          }
+        },
+        "running": {
+          "shortWindowDays": { "label": "Recent running window", "why": "The days counted as your current running volume." },
+          "longWindowDays": { "label": "Longer running window", "why": "The days used for the weekly average running volume." }
+        },
+        "readiness": {
+          "trendShortDays": { "label": "Short recovery trend", "why": "A few nights smooth out one odd night." },
+          "trendLongDays": { "label": "Long recovery trend", "why": "About one training week." }
+        },
+        "sleep": {
+          "debtWindowDays": { "label": "Sleep debt window", "why": "How many nights of shortfall are added up." },
+          "surplusPaysBack": {
+            "label": "A long night pays back a short one",
+            "why": "If on, extra sleep reduces the debt. The debt never goes below zero."
+          }
+        },
+        "subjective": {
+          "niggleStaleDays": {
+            "label": "Niggle forgotten after",
+            "why": "A niggle nobody reported for this long is taken as gone. A heuristic."
+          }
+        },
+        "tolerance": {
+          "lookbackDays": { "label": "Tolerance looks back", "why": "How far back your best sustained running is searched." },
+          "windowWeeks": { "label": "Tolerance average over", "why": "The best average weekly volume over this many weeks in a row." },
+          "interruptedWeekShare": {
+            "label": "Interrupted week is below",
+            "why": "A week under this share of your best average counts as interrupted training. A heuristic."
+          },
+          "decayPerWeek": {
+            "label": "Lost per interrupted week",
+            "why": "How much tolerance fades for each interrupted week. A heuristic."
+          },
+          "graceWeeks": { "label": "Interrupted weeks allowed first", "why": "This many interrupted weeks cost nothing." },
+          "returnWeeks": {
+            "label": "Normal weeks that end a break",
+            "why": "This many normal weeks in a row and earlier interruptions no longer count. A heuristic."
+          },
+          "chronicCapFactor": {
+            "label": "Cap against usual volume",
+            "why": "Tolerance never exceeds your usual weekly volume times this. 1.0 means exactly your usual."
+          }
+        }
+      },
+      "engine": {
+        "horizonDays": { "label": "Days reviewed ahead", "why": "How many days of the plan are checked each morning." },
+        "raceWeekDays": { "label": "Race week length", "why": "The days ending on race day. In them the engine only reduces." },
+        "red": {
+          "swapWindowDays": {
+            "label": "Red day: swap within",
+            "why": "A hard session on a red day is swapped with an easy day at most this far ahead."
+          }
+        },
+        "replace": {
+          "easyShare": {
+            "label": "Easy replacement size",
+            "why": "An easy run that replaces a hard session gets this share of its distance and time. A heuristic."
+          }
+        },
+        "yellow": {
+          "streakDays": { "label": "Yellow days in a row", "why": "This many yellow mornings in a row ease a hard session." }
+        },
+        "reduce": {
+          "share": {
+            "label": "Reduction on yellow",
+            "why": "How much distance and time are cut. 20–30% is a common coaching range."
+          }
+        },
+        "volume": {
+          "toleranceMargin": {
+            "label": "Allowed above tolerance",
+            "why": "Running volume may exceed your tolerance by this much before it is trimmed."
+          },
+          "acwrThreshold": {
+            "label": "Running load ratio limit",
+            "why": "Recent ÷ usual running load above this trims easy runs. Its value as an injury predictor is disputed, so alone it gives a low-confidence suggestion."
+          },
+          "maxEasyCutShare": { "label": "Most cut from an easy run", "why": "So it is still worth doing." },
+          "maxLongCutShare": { "label": "Most cut from a long run", "why": "It is a key session: cut last and least. A heuristic." },
+          "acwrOnlyEasyCutShare": { "label": "Cut when only the ratio is high", "why": "A light trim for a disputed signal. A heuristic." }
+        },
+        "sleep": {
+          "debtNights": { "label": "Sleep debt limit", "why": "Debt above this many nights of sleep need removes VO2max work today." },
+          "minKnownNights": {
+            "label": "Nights needed for high confidence",
+            "why": "With fewer recorded nights the sleep suggestion is less certain. A heuristic."
+          }
+        },
+        "niggle": {
+          "healthMessageDays": { "label": "Health message after", "why": "A niggle lasting this long shows a health message." }
+        },
+        "illness": {
+          "activeDays": {
+            "label": "Illness counts for",
+            "why": "A report this recent still counts as ill: athletes don't check in every day. A heuristic."
+          },
+          "returnDays": { "label": "Graded return after illness", "why": "Days of eased training after illness." }
+        },
+        "restore": {
+          "weeks": {
+            "label": "Weeks under plan before restoring",
+            "why": "How many weeks well under plan before volume is added back."
+          },
+          "underShare": {
+            "label": "\"Well under plan\" is below",
+            "why": "Less than this share of the planned running. A heuristic."
+          },
+          "stepShare": {
+            "label": "One step back up",
+            "why": "Share of the planned distance added in one step, never above tolerance. The \"10% rule\" is a rule of thumb."
+          }
+        }
+      },
+      "planning": {
+        "defaultDemand": {
+          "easy": {
+            "label": "Easy",
+            "why": "How important a new session of this type starts. A coaching convention; you can change it on any session. Existing sessions are not changed."
+          },
+          "recovery": {
+            "label": "Recovery",
+            "why": "How important a new session of this type starts. A coaching convention; you can change it on any session. Existing sessions are not changed."
+          },
+          "long": {
+            "label": "Long run",
+            "why": "How important a new session of this type starts. A coaching convention; you can change it on any session. Existing sessions are not changed."
+          },
+          "long_fast_finish": {
+            "label": "Long run with fast finish",
+            "why": "How important a new session of this type starts. A coaching convention; you can change it on any session. Existing sessions are not changed."
+          },
+          "threshold": {
+            "label": "Threshold / tempo",
+            "why": "How important a new session of this type starts. A coaching convention; you can change it on any session. Existing sessions are not changed."
+          },
+          "vo2max": {
+            "label": "VO2max intervals",
+            "why": "How important a new session of this type starts. A coaching convention; you can change it on any session. Existing sessions are not changed."
+          },
+          "race_pace": {
+            "label": "Race pace",
+            "why": "How important a new session of this type starts. A coaching convention; you can change it on any session. Existing sessions are not changed."
+          },
+          "hills": {
+            "label": "Hills",
+            "why": "How important a new session of this type starts. A coaching convention; you can change it on any session. Existing sessions are not changed."
+          },
+          "strides": {
+            "label": "Strides",
+            "why": "How important a new session of this type starts. A coaching convention; you can change it on any session. Existing sessions are not changed."
+          },
+          "race": {
+            "label": "Race",
+            "why": "How important a new session of this type starts. A coaching convention; you can change it on any session. Existing sessions are not changed."
+          },
+          "cross": {
+            "label": "Cross-training",
+            "why": "How important a new session of this type starts. A coaching convention; you can change it on any session. Existing sessions are not changed."
+          },
+          "rest": {
+            "label": "Rest",
+            "why": "How important a new session of this type starts. A coaching convention; you can change it on any session. Existing sessions are not changed."
+          }
+        }
+      }
+    }
   }
 }

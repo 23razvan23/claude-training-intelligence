@@ -60,6 +60,7 @@ export function Layout({ children }: { children: ReactNode }) {
         {me?.role === 'COACH' && <NavLink to="/calibration">{t('nav.calibration')}</NavLink>}
         {me?.role === 'COACH' && <NavLink to="/holdout">{t('nav.holdout')}</NavLink>}
         {me?.role === 'COACH' && <NavLink to="/athletes">{t('nav.athletes')}</NavLink>}
+        {me?.role === 'COACH' && <NavLink to="/settings">{t('nav.settings')}</NavLink>}
       </nav>
       <main className="content">{children}</main>
     </div>

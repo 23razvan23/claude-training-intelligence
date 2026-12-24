@@ -333,3 +333,17 @@ button.save { min-height: 48px; font-weight: 600; }
 label.check { flex-direction: row; align-items: center; gap: 0.5rem; display: flex; }
 label.check input { width: auto; }
 button.link { background: none; border: none; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; }
+
+/* Settings (stage 2-5, ADR 0024): one setting per row, phone first. */
+.settings h2 { margin: 0; }
+.settings p { margin: 0; }
+.settings-list { margin-top: 0.75rem; }
+.setting { border-top: 1px solid var(--border); padding-top: 0.6rem; display: flex; flex-direction: column; gap: 0.3rem; overflow-wrap: anywhere; }
+.setting.dirty { border-left: 4px solid var(--accent); padding-left: 0.6rem; }
+.setting-label { color: var(--text); font-weight: 600; }
+.row > input.setting-number { width: 6rem; }
+.setting select { width: auto; max-width: 100%; }
+.setting input[aria-invalid='true'] { border-color: var(--danger); }
+.fixed-list { margin: 0.5rem 0 0; display: flex; flex-direction: column; gap: 0.35rem; }
+.fixed-list div { display: flex; justify-content: space-between; gap: 0.75rem; border-top: 1px solid var(--border); padding-top: 0.35rem; }
+.fixed-list dd { margin: 0; text-align: right; overflow-wrap: anywhere; min-width: 0; }

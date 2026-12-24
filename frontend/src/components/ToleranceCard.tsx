@@ -37,7 +37,13 @@ export function ToleranceCard({ athleteId, athleteName }: { athleteId: number; a
           </p>
           {data?.running && (
             <p className="small">
-              {t('tolerance.now', { km7: data.running.shortKm.toFixed(1), avg21: data.running.longWeeklyAvgKm.toFixed(1), share: share ?? '–' })}
+              {t('tolerance.now', {
+                km7: data.running.shortKm.toFixed(1),
+                avg21: data.running.longWeeklyAvgKm.toFixed(1),
+                share: share ?? '–',
+                days: data.running.shortWindowDays,
+                longDays: data.running.longWindowDays,
+              })}
             </p>
           )}
           <ol className="small" data-testid="tolerance-steps">

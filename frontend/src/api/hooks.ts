@@ -33,6 +33,11 @@ import type {
   Suggestion,
   SuggestionsToday,
   RecomputeResult,
+  FixedGroup,
+  SettingsCurrent,
+  SettingsSaveResult,
+  SettingsVersion,
+  SettingValue,
   Today,
   Trends,
   StoredSignals,
@@ -536,5 +541,39 @@ export function useCreateCheckin(athleteId?: number) {
       qc.invalidateQueries({ queryKey: ['checkins'] });
       qc.invalidateQueries({ queryKey: ['checkins-all'] });
     },
+  });
+}
+
+// Settings (stage 2-5, ADR 0024): coach only.
+export function useSettings() {
+  return useQuery({ queryKey: ['settings'], queryFn: () => api<SettingsCurrent>('/api/settings') });
+}
+
+export function useSettingsVersions() {
+  return useQuery({ queryKey: ['settings-versions'], queryFn: () => api<SettingsVersion[]>('/api/settings/versions') });
+}
+
+export function useFixedSettings(athleteId?: number) {
+  return useQuery({
+    queryKey: ['settings-fixed', athleteId ?? null],
+    queryFn: () => api<FixedGroup[]>(`/api/settings/fixed${athleteId == null ? '' : `?athleteId=${athleteId}`}`),
+  });
+}
+
+/** A save or recalculation changes signals and suggestions, so everything read is fetched again (also after a failure). */
+export function useSaveSettings() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { baseVersion: number; changes: Record<string, SettingValue>; note?: string }) =>
+      api<SettingsSaveResult>('/api/settings', { method: 'POST', body: JSON.stringify(body) }),
+    onSettled: () => qc.invalidateQueries({ predicate: (q) => q.queryKey[0] !== 'me' }),
+  });
+}
+
+export function useApplySettings() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api<SettingsSaveResult>('/api/settings/apply', { method: 'POST' }),
+    onSettled: () => qc.invalidateQueries({ predicate: (q) => q.queryKey[0] !== 'me' }),
   });
 }

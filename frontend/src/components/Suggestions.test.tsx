@@ -122,6 +122,6 @@ describe('Suggestions on Today', () => {
   it('says so when there is nothing to change', async () => {
     mockApi({ date: '2026-11-16', pending: [], healthMessages: [] });
     renderPanel(true);
-    expect(await screen.findByText('No changes suggested for the next 7 days.')).toBeTruthy();
+    expect(await screen.findByText('No changes suggested.')).toBeTruthy();
   });
 });

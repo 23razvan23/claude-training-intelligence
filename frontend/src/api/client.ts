@@ -6,6 +6,8 @@ export class ApiError extends Error {
     message: string,
     /** A fixed machine-readable reason from the server (ProblemDetail property "code"), if any. */
     public code?: string,
+    /** The whole error body, for answers that carry more than a message. */
+    public body?: unknown,
   ) {
     super(message);
   }
@@ -50,14 +52,16 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (!res.ok) {
     let message = res.statusText;
     let code: string | undefined;
+    let body: unknown;
     try {
       const problem = await res.json();
+      body = problem;
       message = problem.detail ?? problem.title ?? message;
       code = typeof problem.code === 'string' ? problem.code : undefined;
     } catch {
       /* no JSON body */
     }
-    throw new ApiError(res.status, message, code);
+    throw new ApiError(res.status, message, code, body);
   }
   if (res.status === 204 || res.headers.get('Content-Length') === '0') return undefined as T;
   const text = await res.text();

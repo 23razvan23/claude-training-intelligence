@@ -8,6 +8,9 @@ export interface Step {
 
 const km = (v: number | null | undefined) => (v == null ? '–' : v.toFixed(1));
 const pct = (v: number) => Math.round(v * 100);
+/** Length of the peak window in weeks, from its first and last day (the window is a setting). */
+const weeksBetween = (from?: string | null, to?: string | null) =>
+  from && to ? Math.round((Date.parse(to) - Date.parse(from)) / 86400000 + 1) / 7 : '–';
 
 /** The derivation of the running tolerance, one plain sentence per step (ADR 0021 D11). */
 export function toleranceSteps(t: ToleranceSignal): Step[] {
@@ -15,7 +18,10 @@ export function toleranceSteps(t: ToleranceSignal): Step[] {
   if (t.peakKmPerWeek == null) {
     steps.push({ key: 'tolerance.steps.none' });
   } else {
-    steps.push({ key: 'tolerance.steps.peak', params: { km: km(t.peakKmPerWeek), from: t.peakFrom ?? '', to: t.peakTo ?? '' } });
+    steps.push({
+      key: 'tolerance.steps.peak',
+      params: { km: km(t.peakKmPerWeek), from: t.peakFrom ?? '', to: t.peakTo ?? '', weeks: weeksBetween(t.peakFrom, t.peakTo) },
+    });
     if (t.flaggedWindows > 0) steps.push({ key: 'tolerance.steps.flagged', params: { n: t.flaggedWindows } });
     if (t.decayWeeks > 0)
       steps.push({

@@ -28,11 +28,11 @@ export function SignalsSection({ rows, dates, firstHrvDate }: { rows: StoredSign
     <>
       <div className="card" data-testid="volume-card">
         <LineChart
-          title={t('signals.volume.title')}
+          title={t('signals.volume.title', { days: s.running.shortWindowDays })}
           dates={dates}
           maxUnknownRun={0}
           series={[
-            { id: 'km7', label: t('signals.volume.km7'), values: byDate(rows, dates, (x) => x.signals.running.shortKm), color: 'var(--chart-a)', unit: 'km', decimals: 1 },
+            { id: 'km7', label: t('signals.volume.km7', { days: s.running.shortWindowDays }), values: byDate(rows, dates, (x) => x.signals.running.shortKm), color: 'var(--chart-a)', unit: 'km', decimals: 1 },
             {
               id: 'tolerance',
               label: t('signals.volume.tolerance'),
@@ -45,7 +45,7 @@ export function SignalsSection({ rows, dates, firstHrvDate }: { rows: StoredSign
           ]}
         />
         <p className="legend small muted">
-          <span className="swatch" style={{ background: 'var(--chart-a)' }} /> {t('signals.volume.km7')}
+          <span className="swatch" style={{ background: 'var(--chart-a)' }} /> {t('signals.volume.km7', { days: s.running.shortWindowDays })}
           <span className="swatch" style={{ background: 'var(--muted)' }} /> {t('signals.volume.tolerance')}
         </p>
       </div>
@@ -89,6 +89,8 @@ export function SignalsSection({ rows, dates, firstHrvDate }: { rows: StoredSign
               avg21: s.running.longWeeklyAvgKm.toFixed(1),
               tol: tol?.kmPerWeek?.toFixed(1) ?? '–',
               share: share == null ? '–' : share,
+              days: s.running.shortWindowDays,
+              longDays: s.running.longWindowDays,
             })}
           </li>
           {sub && (sub.illness || sub.injury || sub.niggles.length > 0) && (

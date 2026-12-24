@@ -357,6 +357,8 @@ Done when: tests cover validation and versioning; I can change a rule threshold 
 reflected in the next suggestions.
 ```
 
+Status: done in code 2026-12-24 (ADR 0024).
+
 ---
 
 ## Stage 3-1: Methodology as data

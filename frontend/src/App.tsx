@@ -12,6 +12,7 @@ import { HoldoutPage } from './pages/HoldoutPage';
 import { CheckinPage } from './pages/CheckinPage';
 import { TodayPage } from './pages/TodayPage';
 import { PlanPage } from './pages/PlanPage';
+import { SettingsPage } from './pages/SettingsPage';
 import { TrendsPage } from './pages/TrendsPage';
 
 export function App() {
@@ -35,6 +36,7 @@ export function App() {
           <Route path="/coverage" element={<CoveragePage />} />
           <Route path="/calibration" element={<CalibrationPage />} />
           <Route path="/holdout" element={me.role === 'COACH' ? <HoldoutPage /> : <Navigate to="/" replace />} />
+          <Route path="/settings" element={me.role === 'COACH' ? <SettingsPage /> : <Navigate to="/" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Layout>

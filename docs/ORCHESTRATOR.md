@@ -96,7 +96,7 @@ child could not run Gradle (hence "CI green"); an early child started further se
 - Every week or two until 2027-02-19: import a Whoop export **and** a Garmin export, then Recompute features (live holdout).
 - Backups are written and verified nightly; copy `backups/` to another disk now and then, and keep `.env` elsewhere.
 
-## 7. Open items (as of 2026-12-19)
+## 7. Open items (as of 2026-12-24)
 
 Phase 0, Phase 1 and review items R-01…R-15 are done. Phase 2 (`docs/PLAN.md` §5):
 
@@ -105,7 +105,7 @@ Phase 0, Phase 1 and review items R-01…R-15 are done. Phase 2 (`docs/PLAN.md` 
 | 2-0 … 2-3 | Done in code (#42, #45–#55) | Use the Today/Plan suggestion cards; report anything odd. |
 | 2-4 Backtest PR 1 (replay) | Merged (#56, ADR 0023) | Run `docker compose run --rm app backtest --athlete 1 --races … --hard-weeks …` on the Mac (ADR 0023) and paste the summary. |
 | 2-4 Backtest PR 2 (report + marking screen) | Not started | The backtest summary, race dates and the hard weeks remembered. |
-| 2-5 Settings screen (UI only) | Not started (a session was opened on the old account but never got a go) | A go on its plan. |
+| 2-5 Settings screen | Done in code (ADR 0024) | Merge, update, golden check, then change a rule threshold, see it in the suggestions, and reset it (steps in the PR). |
 
 Then Phase 2 closes (every rule has a scenario test, the backtest is reviewed), followed by
 Phase 3 (plan builder, 3-1…3-3) and Phase 4 (extensions). Prompts: `docs/PROMPTS.md`.

@@ -790,3 +790,51 @@ export interface ToleranceView {
   running?: RunningSignal | null;
   overrides: ToleranceOverrideRow[];
 }
+
+// Settings screen (stage 2-5, ADR 0024).
+export type SettingValue = number | string | boolean;
+
+export interface SettingEntry {
+  path: string;
+  value: SettingValue;
+  defaultValue: SettingValue;
+  rationale: string;
+  group: string;
+  kind: 'INTEGER' | 'DECIMAL' | 'BOOLEAN' | 'CHOICE';
+  unit: 'days' | 'weeks' | 'nights' | 'share' | 'ratio' | 'factor' | 'none';
+  min?: number | null;
+  max?: number | null;
+  choices?: string[] | null;
+}
+
+export interface SettingsCurrent {
+  version: number;
+  note?: string | null;
+  createdAt: string;
+  values: SettingEntry[];
+}
+
+export interface SettingsVersion {
+  version: number;
+  note?: string | null;
+  createdAt: string;
+  createdBy?: string | null;
+  changes: { path: string; from?: SettingValue | null; to?: SettingValue | null }[];
+}
+
+export interface SettingsProblem {
+  path: string;
+  code: string;
+  params: Record<string, string | number>;
+}
+
+export interface SettingsSaveResult {
+  saved: boolean;
+  version: number;
+  athletes: { athleteId: number; name: string; failedStep?: 'SIGNALS' | 'SUGGESTIONS' | null; pending: number }[];
+}
+
+export interface FixedGroup {
+  group: 'module1' | 'holdout' | 'app';
+  items: { key: string; value: string }[];
+}

@@ -1,4 +1,4 @@
-// Today, Trends, Plan, Check-in, Athletes and suggestion screenshots at phone width (390 px), light and dark, on synthetic data only.
+// Today, Trends, Plan, Check-in, Athletes, suggestion and Settings screenshots at phone width (390 px), light and dark, on synthetic data only.
 // Usage: npm run build && npx vite preview --port 4173 &  then  node scripts/screenshots.cjs <outDir>
 // The API is faked in the browser: nothing here talks to a backend or reads real data.
 const { chromium } = require('playwright');
@@ -398,6 +398,58 @@ const planTypes = ['easy', 'recovery', 'long', 'long_fast_finish', 'threshold', 
       await page.waitForTimeout(200);
       const width = await page.evaluate(() => document.documentElement.scrollWidth);
       const file = `${view}-${scheme}.png`;
+      if (width > 390) throw new Error(`${file}: horizontal scroll (${width}px wide)`);
+      await page.screenshot({ path: path.join(out, file), fullPage: true });
+      console.log(`${file} (scrollWidth ${width})`);
+      await ctx.close();
+    }
+  }
+  // Settings (stage 2-5, ADR 0024): the overview, an edited group, a refused value, a save, and the history with the shown-only values.
+  // settings-fixture.json is GET /api/settings of an app with no data: the catalog at its defaults.
+  const settingsNow = require('./settings-fixture.json').current;
+  const settingsHistory = [
+    { version: 3, createdAt: '2026-11-18T10:00:00Z', createdBy: 'coach', note: 'Gentler yellow days', changes: [{ path: 'engine.reduce.share', from: 0.3, to: 0.25 }] },
+    { version: 1, createdAt: '2026-11-01T06:00:00Z', note: 'Defaults (stage 2-2)', changes: [] },
+  ];
+  const fixedBody = [
+    { group: 'module1', items: [{ key: 'activeModel', value: 'm-synthetic' }, { key: 'greenMin', value: '67' }, { key: 'redMax', value: '33' }, { key: 'baselineWindowDays', value: '30' }, { key: 'edwardsZoneFloors', value: '0.5, 0.6, 0.7, 0.8, 0.9' }] },
+    { group: 'holdout', items: [{ key: 'mark.recovery_band_agreement_min', value: '0.7' }, { key: 'minRecoveryDays', value: '90' }, { key: 'whoopEnd', value: '2027-02-19' }] },
+    { group: 'app', items: [{ key: 'strainTargetGreen', value: '50.0, 75.0' }, { key: 'checkinMaxBackdateDays', value: '7' }, { key: 'syncMorningTime', value: '07:00' }] },
+  ];
+  for (const scheme of ['light', 'dark']) {
+    for (const view of ['overview', 'edit', 'error', 'saved', 'history']) {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: scheme });
+      const page = await ctx.newPage();
+      await page.route('**/api/**', (route) => {
+        const url = new URL(route.request().url()).pathname;
+        const json = (b, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(b) });
+        if (url === '/api/auth/me') return json({ username: 'coach', role: 'COACH' });
+        if (url === '/api/auth/csrf') return json({});
+        if (url === '/api/athletes') return json([{ id: 1, name: 'Synthetic Runner', timezone: 'Europe/Bucharest' }]);
+        if (url === '/api/settings' && route.request().method() === 'POST') {
+          if (view === 'error') return json({ code: 'SETTINGS_INVALID', problems: [{ path: 'engine.volume.toleranceMargin', code: 'RANGE', params: { min: 0, max: 0.3 } }] }, 400);
+          return json({ saved: true, version: 4, athletes: [{ athleteId: 1, name: 'Synthetic Runner', pending: 2 }, { athleteId: 2, name: 'Second Athlete', failedStep: 'SIGNALS', pending: 0 }] });
+        }
+        if (url === '/api/settings') return json(settingsNow);
+        if (url === '/api/settings/versions') return json(settingsHistory);
+        if (url === '/api/settings/fixed') return json(fixedBody);
+        return route.fulfill({ status: 404, body: '' });
+      });
+      await page.goto(`${BASE}/settings`);
+      await page.waitForSelector('[data-testid="group-volume"]');
+      await page.waitForSelector('[data-testid="settings-fixed"]');
+      if (view === 'edit' || view === 'error' || view === 'saved') {
+        await page.getByText('Running volume', { exact: true }).click();
+        await page.getByRole('textbox', { name: 'Allowed above tolerance' }).fill(view === 'error' ? '90' : '15');
+      }
+      if (view === 'error' || view === 'saved') {
+        await page.getByRole('button', { name: 'Save 1 change' }).click();
+        await page.waitForSelector(view === 'saved' ? '[data-testid="save-outcome"]' : '.setting [role="alert"]');
+      }
+      if (view === 'history') await page.getByText('Recovery and strain scoring (Module 1)').click();
+      await page.waitForTimeout(150);
+      const width = await page.evaluate(() => document.documentElement.scrollWidth);
+      const file = `settings-${view}-${scheme}.png`;
       if (width > 390) throw new Error(`${file}: horizontal scroll (${width}px wide)`);
       await page.screenshot({ path: path.join(out, file), fullPage: true });
       console.log(`${file} (scrollWidth ${width})`);

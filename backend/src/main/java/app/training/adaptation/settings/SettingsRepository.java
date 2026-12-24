@@ -3,7 +3,9 @@ package app.training.adaptation.settings;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -33,6 +35,16 @@ public class SettingsRepository {
     public List<AppSettings> all() {
         return jdbc.sql("SELECT id, settings::text AS settings, note, created_at FROM settings_version ORDER BY id DESC")
                 .query(this::map).list();
+    }
+
+    /** Who saved each version (versions saved by the app itself have no author). */
+    public Map<Long, String> authors() {
+        var out = new HashMap<Long, String>();
+        jdbc.sql("SELECT v.id, u.username FROM settings_version v JOIN app_user u ON u.id = v.created_by")
+                .query(rs -> {
+                    out.put(rs.getLong(1), rs.getString(2));
+                });
+        return out;
     }
 
     public long insert(JsonNode settings, String note, Long userId) {

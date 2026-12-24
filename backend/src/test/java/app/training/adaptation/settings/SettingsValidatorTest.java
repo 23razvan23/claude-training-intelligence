@@ -40,6 +40,18 @@ class SettingsValidatorTest {
         assertThat(r.problems()).isEmpty();
     }
 
+    /** The Settings screen words every value itself (i18n keys), so a new catalog value needs both texts there. */
+    @Test
+    void everyCatalogSettingHasALabelAndAnExplanationOnScreen() throws Exception {
+        var items = json.readTree(new java.io.File("../frontend/src/i18n/en.json")).path("settings").path("items");
+        for (var s : SettingsCatalog.all()) {
+            var node = SettingsCatalog.at(items, s.path());
+            assertThat(node).as("settings.items." + s.path() + " in en.json").isNotNull();
+            assertThat(node.path("label").asText()).as(s.path()).isNotBlank();
+            assertThat(node.path("why").asText()).as(s.path()).isNotBlank();
+        }
+    }
+
     @Test
     void theStoreHoldsNoModuleOneOrHoldoutValue() {
         assertThat(SettingsRules.all().keySet()).allMatch(p -> p.startsWith("signals.") || p.startsWith("engine.")
